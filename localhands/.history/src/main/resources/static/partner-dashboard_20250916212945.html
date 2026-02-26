@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Partner Dashboard - LocalHands</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        /* Modern Header */
+        .modern-header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: #667eea !important;
+        }
+
+        /* Modern Cards */
+        .modern-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.12);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+        }
+
+        .modern-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Stats Cards */
+        .stat-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9ff 100%);
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+            color: #2d3748;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            border-color: #667eea;
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(102, 126, 234, 0.2);
+        }
+
+        .stat-card .stat-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            color: white;
+            font-size: 2rem;
+        }
+
+        .stat-card h3 {
+            color: #667eea;
+            font-weight: 700;
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card p {
+            color: #718096;
+            font-weight: 500;
+            margin: 0;
+        }
+
+        /* Booking Cards */
+        .booking-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border-left: 4px solid;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .booking-card:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .booking-card.pending { border-left-color: #f59e0b; }
+        .booking-card.confirmed { border-left-color: #10b981; }
+        .booking-card.in-progress { border-left-color: #3b82f6; }
+        .booking-card.completed { border-left-color: #8b5cf6; }
+        .booking-card.rated { border-left-color: #ef4444; }
+
+        .booking-status {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        .booking-status.pending { background: #fef3c7; color: #92400e; }
+        .booking-status.confirmed { background: #d1fae5; color: #065f46; }
+        .booking-status.in-progress { background: #dbeafe; color: #1e40af; }
+        .booking-status.completed { background: #e0e7ff; color: #5b21b6; }
+        .booking-status.rated { background: #fecaca; color: #991b1b; }
+
+        /* Modern Buttons */
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 12px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981, #059669);
+            border: none;
+            border-radius: 12px;
+            padding: 0.5rem 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            border: none;
+            border-radius: 12px;
+            padding: 0.5rem 1rem;
+            font-weight: 500;
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            border: none;
+            border-radius: 12px;
+            padding: 0.5rem 1rem;
+            font-weight: 500;
+        }
+
+        /* Form Controls */
+        .form-control {
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 0.75rem;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.9);
+            color: #2d3748;
+        }
+
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            background: white;
+            color: #2d3748;
+        }
+
+        /* Settings Toggle */
+        .settings-card {
+            background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+            border-radius: 16px;
+            padding: 1.5rem;
+            border: 2px solid #e2e8f0;
+        }
+
+        .form-switch .form-check-input {
+            width: 3rem;
+            height: 1.5rem;
+            background-color: #cbd5e1;
+            border: none;
+            border-radius: 1rem;
+        }
+
+        .form-switch .form-check-input:checked {
+            background-color: #667eea;
+        }
+
+        /* Legacy support for existing styles */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.12);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.4);
+        }
+
+        .dashboard-header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            padding: 20px 0;
+            color: #2d3748;
+        }
+
+        /* Section Headers */
+        .section-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .section-header h3 {
+            color: #2d3748 !important;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .section-header .section-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            color: white;
+        }
+
+        /* Alert styling */
+        .alert {
+            border-radius: 12px;
+            border: none;
+            padding: 1rem 1.5rem;
+        }
+
+        .alert-success {
+            background: linear-gradient(135deg, #ecfdf5, #f0fdf4);
+            color: #065f46;
+            border-left: 4px solid #10b981;
+        }
+
+        .alert-info {
+            background: linear-gradient(135deg, #eff6ff, #dbeafe);
+            color: #1e40af;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .alert-warning {
+            background: linear-gradient(135deg, #fffbeb, #fefce8);
+            color: #92400e;
+            border-left: 4px solid #f59e0b;
+        }
+
+        .alert-danger {
+            background: linear-gradient(135deg, #fef2f2, #fef7f7);
+            color: #991b1b;
+            border-left: 4px solid #ef4444;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .stat-card {
+                padding: 1.5rem;
+                margin-bottom: 1rem;
+            }
+            
+            .booking-card {
+                padding: 1rem;
+            }
+        }
+        
+        .modern-header {
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.3);
+            transition: .4s;
+            border-radius: 34px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        
+        .booking-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #4ecdc4;
+            transition: all 0.3s ease;
+        }
+        
+        .booking-card:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateX(5px);
+        }
+        
+        .status-pending { border-left-color: #ffd93d; }
+        .status-confirmed { border-left-color: #6bcf7f; }
+        .status-completed { border-left-color: #4ecdc4; }
+        
+        .btn-gradient {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            border: none;
+            border-radius: 25px;
+            padding: 8px 20px;
+            font-weight: 600;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            color: white;
+        }
+        
+        .text-white { color: #2d3748 !important; }
+        .text-white-50 { color: #6c757d !important; }
+        
+        .earnings-card {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            border-radius: 15px;
+            padding: 25px;
+            color: white;
+            text-align: center;
+        }
+        
+        .earnings-amount {
+            font-size: 2.5rem;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Fix text visibility in booking cards */
+        .booking-card, .booking-card * {
+            color: #2d3748 !important;
+        }
+        
+        .booking-card .text-muted {
+            color: #6c757d !important;
+        }
+        
+        .booking-card .badge {
+            color: white !important;
+        }
+
+        /* Fix glass-card text visibility */
+        .glass-card, .glass-card * {
+            color: #2d3748 !important;
+        }
+        
+        .glass-card .text-white {
+            color: #2d3748 !important;
+        }
+        
+        .glass-card .text-white-50 {
+            color: #6c757d !important;
+        }
+        
+        .glass-card h4, .glass-card h5, .glass-card h6 {
+            color: #2d3748 !important;
+        }
+
+        /* Fix modern-card text visibility */
+        .modern-card, .modern-card * {
+            color: #2d3748 !important;
+        }
+        
+        .modern-card .text-white {
+            color: #2d3748 !important;
+        }
+        
+        .modern-card .text-white-50 {
+            color: #6c757d !important;
+        }
+
+        /* Alert text fixes */
+        .alert.bg-transparent {
+            color: #2d3748 !important;
+        }
+        
+        .alert.bg-transparent * {
+            color: #2d3748 !important;
+        }
+
+        /* Stats card text fixes */
+        .stat-card h3 {
+            color: #667eea !important;
+        }
+        
+        .stat-card p {
+            color: #718096 !important;
+        }
+
+        /* Header text fixes */
+        .modern-header, .modern-header * {
+            color: #2d3748 !important;
+        }
+        
+        .modern-header .navbar-brand {
+            color: #667eea !important;
+        }
+        
+        .modern-header .text-muted {
+            color: #6c757d !important;
+        }
+        
+        .modern-header .badge {
+            color: white !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Modern Header -->
+    <nav class="modern-header">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center py-2">
+                <div class="d-flex align-items-center">
+                    <h2 class="navbar-brand mb-0">
+                        <i class="fas fa-hands-helping me-2"></i>LocalHands
+                    </h2>
+                    <span class="badge bg-success ms-2">Partner</span>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    <div class="d-flex align-items-center text-muted">
+                        <i class="fas fa-user-circle me-2"></i>
+                        <span id="partnerName" class="fw-medium">Partner</span>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <span class="text-muted me-2">Available:</span>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="availabilityToggle" onchange="toggleAvailability()">
+                        </div>
+                    </div>
+                    <button class="btn btn-outline-danger btn-sm" onclick="logout()">
+                        <i class="fas fa-sign-out-alt me-1"></i>Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container my-5">
+        <!-- Stats Row -->
+        <div class="row g-4 mb-5">
+            <div class="col-lg-3 col-md-6">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <h3 id="totalBookings">0</h3>
+                    <p>Total Bookings</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <h3 id="pendingBookings">0</h3>
+                    <p>Pending</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <h3 id="completedBookings">0</h3>
+                    <p>Completed</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-rupee-sign"></i>
+                    </div>
+                    <h3 id="totalEarnings">₹0</h3>
+                    <p>Total Earnings</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row">
+            <!-- Current Bookings -->
+            <div class="col-lg-8">
+                <div class="modern-card p-4">
+                    <h3 class="text-dark mb-4">
+                        <i class="fas fa-list-alt me-2 text-primary"></i>Current Bookings
+                    </h3>
+                    <div id="bookingsList">
+                        <p class="text-muted">No bookings available.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Profile & Settings -->
+            <div class="col-lg-4">
+                <div class="modern-card p-4 mb-4">
+                    <h3 class="text-dark mb-4">
+                        <i class="fas fa-user-cog me-2 text-primary"></i>Profile & Settings
+                    </h3>
+                    <div id="profileInfo">
+                        <div class="mb-3">
+                            <label class="text-muted small">Name:</label>
+                            <div class="text-dark fw-medium" id="profileName">-</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="text-muted small">Phone:</label>
+                            <div class="text-dark fw-medium" id="profilePhone">-</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="text-muted small">Email:</label>
+                            <div class="text-dark fw-medium" id="profileEmail">-</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="text-muted small">Hourly Rate:</label>
+                            <div class="text-success fw-bold">₹<span id="profileRate">0</span>/hour</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="text-muted small">Services:</label>
+                            <div class="text-dark fw-medium" id="profileServices">-</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Settings Section -->
+                <div class="modern-card p-4 mb-4">
+                    <h4 class="text-dark mb-3">
+                        <i class="fas fa-cog me-2 text-primary"></i>Settings
+                    </h4>
+                    <div class="settings-card">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="autoAcceptToggle" onchange="toggleAutoAccept()">
+                            <label class="form-check-label text-dark fw-medium" for="autoAcceptToggle">
+                                <i class="fas fa-magic me-2 text-primary"></i>Auto-Accept Bookings
+                            </label>
+                            <small class="d-block text-muted mt-1">
+                                Automatically accept new bookings without manual review
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="modern-card p-4">
+                    <h4 class="text-dark mb-3">
+                        <i class="fas fa-chart-line me-2 text-primary"></i>Quick Stats
+                    </h4>
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <div class="text-muted small">Today's Bookings</div>
+                            <div class="text-primary h4 fw-bold" id="todayBookings">0</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-muted small">This Month</div>
+                            <div class="text-success h4 fw-bold" id="monthBookings">0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let partnerData = null;
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Debug logging - more extensive
+            console.log('===== PARTNER DASHBOARD DEBUG START =====');
+            console.log('localStorage length:', localStorage.length);
+            console.log('All localStorage keys:', Object.keys(localStorage));
+            console.log('partnerId:', localStorage.getItem('partnerId'));
+            console.log('partnerName:', localStorage.getItem('partnerName'));
+            console.log('partnerEmail:', localStorage.getItem('partnerEmail'));
+            console.log('partnerPhone:', localStorage.getItem('partnerPhone'));
+            console.log('partnerRate:', localStorage.getItem('partnerRate'));
+            console.log('partnerAvailable:', localStorage.getItem('partnerAvailable'));
+            console.log('partnerServices:', localStorage.getItem('partnerServices'));
+            console.log('===== END DASHBOARD DEBUG =====');
+            
+            // Enhanced session validation with backup recovery for partner
+            let partnerName = localStorage.getItem('partnerName');
+            let partnerId = localStorage.getItem('partnerId');
+            let userType = localStorage.getItem('userType');
+            let loginTime = localStorage.getItem('loginTime');
+            
+            console.log('Initial partner data check - Name:', partnerName, 'ID:', partnerId, 'Type:', userType);
+            
+            // If localStorage is missing/invalid, try to recover from sessionStorage
+            if (!partnerId || !partnerName || partnerName === 'null' || partnerName === 'Partner') {
+                console.log('localStorage missing/invalid, trying sessionStorage backup...');
+                
+                const sessionData = sessionStorage.getItem('partnerSession');
+                if (sessionData) {
+                    try {
+                        const partnerSession = JSON.parse(sessionData);
+                        if (partnerSession.partnerId && partnerSession.partnerName) {
+                            // Restore localStorage from sessionStorage
+                            localStorage.setItem('partnerId', partnerSession.partnerId);
+                            localStorage.setItem('partnerName', partnerSession.partnerName);
+                            localStorage.setItem('partnerEmail', partnerSession.partnerEmail);
+                            localStorage.setItem('partnerPhone', partnerSession.partnerPhone);
+                            localStorage.setItem('partnerRate', partnerSession.partnerRate);
+                            localStorage.setItem('partnerAvailable', partnerSession.partnerAvailable);
+                            localStorage.setItem('loginTime', partnerSession.loginTime);
+                            localStorage.setItem('userType', partnerSession.userType);
+                            
+                            partnerId = partnerSession.partnerId;
+                            partnerName = partnerSession.partnerName;
+                            userType = partnerSession.userType;
+                            loginTime = partnerSession.loginTime;
+                            console.log('Restored from sessionStorage:', { partnerId, partnerName });
+                        }
+                    } catch (e) {
+                        console.error('Error parsing sessionStorage:', e);
+                    }
+                }
+                
+                // If sessionStorage also failed, try cookie backup
+                if (!partnerId || !partnerName || partnerName === 'null' || partnerName === 'Partner') {
+                    console.log('sessionStorage failed, trying cookie backup...');
+                    
+                    const cookies = document.cookie.split(';');
+                    for (let cookie of cookies) {
+                        if (cookie.trim().startsWith('partnerSession=')) {
+                            try {
+                                const cookieValue = cookie.split('=')[1];
+                                const partnerSession = JSON.parse(atob(cookieValue)); // Base64 decode
+                                if (partnerSession.partnerId && partnerSession.partnerName) {
+                                    // Restore localStorage from cookie
+                                    localStorage.setItem('partnerId', partnerSession.partnerId);
+                                    localStorage.setItem('partnerName', partnerSession.partnerName);
+                                    localStorage.setItem('partnerEmail', partnerSession.partnerEmail);
+                                    localStorage.setItem('partnerPhone', partnerSession.partnerPhone);
+                                    localStorage.setItem('partnerRate', partnerSession.partnerRate);
+                                    localStorage.setItem('partnerAvailable', partnerSession.partnerAvailable);
+                                    localStorage.setItem('loginTime', partnerSession.loginTime);
+                                    localStorage.setItem('userType', partnerSession.userType);
+                                    
+                                    partnerId = partnerSession.partnerId;
+                                    partnerName = partnerSession.partnerName;
+                                    userType = partnerSession.userType;
+                                    loginTime = partnerSession.loginTime;
+                                    console.log('Restored from cookie:', { partnerId, partnerName });
+                                }
+                            } catch (e) {
+                                console.error('Error parsing cookie:', e);
+                            }
+                            break;
+                        }
+                    }
+                }
+            }
+            
+            // Check session expiry (24 hours)
+            if (loginTime) {
+                const sessionAge = new Date().getTime() - parseInt(loginTime);
+                const maxAge = 24 * 60 * 60 * 1000; // 24 hours
+                
+                if (sessionAge > maxAge) {
+                    console.warn('Partner session expired');
+                    localStorage.clear();
+                    sessionStorage.removeItem('partnerSession');
+                    document.cookie = 'partnerSession=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+                    alert('Your session has expired. Please login again.');
+                    window.location.href = 'partner-login.html';
+                    return;
+                }
+            }
+            
+            // Validate user type
+            if (userType !== 'partner') {
+                console.warn('Wrong user type for partner dashboard');
+                alert('Please login as a partner to access this dashboard.');
+                window.location.href = 'partner-login.html';
+                return;
+            }
+            
+            if (!partnerName || partnerName === 'null' || !partnerId || partnerId === 'null') {
+                console.log('Missing or invalid partner data after all recovery attempts, redirecting to partner-login...');
+                alert('Partner data not found. Please login again.');
+                window.location.href = 'partner-login.html';
+                return;
+            }
+            
+            console.log('Setting partner name to:', partnerName);
+            document.getElementById('partnerName').textContent = partnerName;
+            
+            // Set up periodic session refresh to prevent data loss
+            setInterval(() => {
+                const currentPartnerId = localStorage.getItem('partnerId');
+                const currentPartnerName = localStorage.getItem('partnerName');
+                
+                if (!currentPartnerId || !currentPartnerName) {
+                    console.warn('Session data lost, attempting recovery...');
+                    location.reload(); // Trigger recovery on page reload
+                } else {
+                    // Refresh session data periodically
+                    console.log('Refreshing partner session data...');
+                    localStorage.setItem('loginTime', new Date().getTime());
+                    
+                    // Update backup storage with current data
+                    try {
+                        const sessionData = {
+                            partnerId: currentPartnerId,
+                            partnerName: currentPartnerName,
+                            partnerEmail: localStorage.getItem('partnerEmail'),
+                            partnerPhone: localStorage.getItem('partnerPhone'),
+                            loginTime: localStorage.getItem('loginTime'),
+                            userType: 'partner'
+                        };
+                        
+                        sessionStorage.setItem('partnerSession', JSON.stringify(sessionData));
+                        const encodedSession = btoa(JSON.stringify(sessionData));
+                        document.cookie = `partnerSession=${encodedSession}; max-age=86400; path=/; SameSite=Lax`;
+                    } catch (error) {
+                        console.warn('Failed to refresh partner session:', error);
+                    }
+                }
+            }, 60000); // Check every 60 seconds
+            
+            // Refresh session timestamp and backup data
+            localStorage.setItem('loginTime', new Date().getTime());
+            
+            // Update backup storage with current data
+            const partnerSession = {
+                partnerId: partnerId,
+                partnerName: partnerName,
+                partnerEmail: localStorage.getItem('partnerEmail'),
+                partnerPhone: localStorage.getItem('partnerPhone'),
+                partnerRate: localStorage.getItem('partnerRate'),
+                partnerAvailable: localStorage.getItem('partnerAvailable'),
+                loginTime: new Date().getTime(),
+                userType: 'partner',
+                partnerServices: localStorage.getItem('partnerServices')
+            };
+            sessionStorage.setItem('partnerSession', JSON.stringify(partnerSession));
+            document.cookie = `partnerSession=${JSON.stringify(partnerSession)}; max-age=86400; path=/`;
+            
+            // Also set profile data immediately
+            document.getElementById('profileName').textContent = partnerName;
+            document.getElementById('profileEmail').textContent = localStorage.getItem('partnerEmail') || 'Not available';
+            document.getElementById('profilePhone').textContent = localStorage.getItem('partnerPhone') || 'Not available';
+            document.getElementById('profileRate').textContent = localStorage.getItem('partnerRate') || '0';
+            
+            // Handle services from localStorage
+            const servicesJson = localStorage.getItem('partnerServices');
+            let servicesText = 'No services assigned';
+            if (servicesJson && servicesJson !== '[]' && servicesJson !== 'null') {
+                try {
+                    const services = JSON.parse(servicesJson);
+                    if (services && services.length > 0) {
+                        servicesText = services.map(s => s.name).join(', ');
+                    }
+                } catch (e) {
+                    console.error('Error parsing services:', e);
+                }
+            }
+            document.getElementById('profileServices').textContent = servicesText;
+            
+            const available = localStorage.getItem('partnerAvailable');
+            if (available && available !== 'null') {
+                document.getElementById('availabilityToggle').checked = available === 'true';
+            }
+            
+            loadPartnerData();
+            loadBookings();
+        });
+        
+        async function loadPartnerData() {
+            const partnerId = localStorage.getItem('partnerId');
+            
+            try {
+                const response = await fetch('/api/partners');
+                const partners = await response.json();
+                partnerData = partners.find(p => p.id == partnerId);
+                
+                if (partnerData) {
+                    document.getElementById('profileName').textContent = partnerData.name;
+                    document.getElementById('profilePhone').textContent = partnerData.phone || '-';
+                    document.getElementById('profileEmail').textContent = partnerData.email || '-';
+                    document.getElementById('profileRate').textContent = partnerData.hourlyRate || '0';
+                    document.getElementById('availabilityToggle').checked = partnerData.available;
+                    
+                    // Set auto-accept toggle state
+                    if (document.getElementById('autoAcceptToggle')) {
+                        document.getElementById('autoAcceptToggle').checked = partnerData.autoAcceptBookings || false;
+                    }
+                    
+                    const services = partnerData.services ? 
+                        partnerData.services.map(s => s.name).join(', ') : '-';
+                    document.getElementById('profileServices').textContent = services;
+                }
+            } catch (error) {
+                console.error('Error loading partner data:', error);
+            }
+        }
+        
+        async function loadBookings() {
+            const partnerId = localStorage.getItem('partnerId');
+            
+            try {
+                const response = await fetch('/api/bookings');
+                const bookings = await response.json();
+                
+                const partnerBookings = bookings.filter(b => 
+                    b.partner && b.partner.id == partnerId
+                );
+                
+                updateStats(partnerBookings);
+                displayBookings(partnerBookings);
+            } catch (error) {
+                console.error('Error loading bookings:', error);
+            }
+        }
+        
+        function updateStats(bookings) {
+            const total = bookings.length;
+            const pending = bookings.filter(b => b.status === 'PENDING').length;
+            const completed = bookings.filter(b => b.status === 'COMPLETED').length;
+            const totalEarnings = bookings
+                .filter(b => b.status === 'COMPLETED')
+                .reduce((sum, b) => sum + (b.totalAmount || 0), 0);
+            
+            const today = new Date().toDateString();
+            const todayBookings = bookings.filter(b => 
+                new Date(b.startTime).toDateString() === today
+            ).length;
+            
+            const thisMonth = new Date().getMonth();
+            const monthBookings = bookings.filter(b => 
+                new Date(b.startTime).getMonth() === thisMonth
+            ).length;
+            
+            document.getElementById('totalBookings').textContent = total;
+            document.getElementById('pendingBookings').textContent = pending;
+            document.getElementById('completedBookings').textContent = completed;
+            document.getElementById('totalEarnings').textContent = `₹${totalEarnings}`;
+            document.getElementById('todayBookings').textContent = todayBookings;
+            document.getElementById('monthBookings').textContent = monthBookings;
+        }
+        
+        function displayBookings(bookings) {
+            if (bookings.length === 0) {
+                document.getElementById('bookingsList').innerHTML = 
+                    '<p class="text-muted">No bookings available.</p>';
+                return;
+            }
+            
+            const bookingsHtml = bookings.map(booking => {
+                const statusClass = `status-${booking.status.toLowerCase()}`;
+                const statusIcon = getStatusIcon(booking.status);
+                const needsAcceptance = booking.status === 'PENDING' || booking.status === 'PARTNER_REVIEW';
+                const canProvideOTP = booking.status === 'CONFIRMED';
+                const canStartWork = booking.status === 'CONFIRMED';
+                const inProgress = booking.status === 'IN_PROGRESS';
+                
+                // Action buttons based on status
+                let actionButtons = '';
+                if (needsAcceptance) {
+                    actionButtons = `
+                        <div class="mt-2">
+                            <button class="btn btn-success btn-sm me-2" onclick="acceptBooking(${booking.id})">
+                                <i class="fas fa-check me-1"></i>Accept
+                            </button>
+                            <button class="btn btn-danger btn-sm" onclick="rejectBooking(${booking.id})">
+                                <i class="fas fa-times me-1"></i>Decline
+                            </button>
+                        </div>
+                    `;
+                } else if (canStartWork) {
+                    actionButtons = `
+                        <div class="mt-2">
+                            <button class="btn btn-primary btn-sm me-2" onclick="startWork(${booking.id})">
+                                <i class="fas fa-play me-1"></i>Start Work
+                            </button>
+                            <span class="text-warning">OTP: <strong>${booking.otp}</strong></span>
+                        </div>
+                    `;
+                } else if (inProgress) {
+                    actionButtons = `
+                        <div class="mt-2">
+                            <div class="mb-2">
+                                <span class="text-info">
+                                    <i class="fas fa-clock me-1"></i>Work in progress...
+                                </span>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <input type="text" class="form-control form-control-sm" id="otpInput_${booking.id}" placeholder="Enter customer's OTP" maxlength="6" style="width: 130px;">
+                                <button class="btn btn-success btn-sm" onclick="completeWork(${booking.id})">
+                                    <i class="fas fa-check me-1"></i>Complete Work
+                                </button>
+                            </div>
+                            <small class="text-muted">Ask customer for their OTP to complete the service</small>
+                        </div>
+                    `;
+                }
+                
+                return `
+                    <div class="booking-card ${statusClass}">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div class="flex-grow-1">
+                                <div class="d-flex align-items-center mb-2">
+                                    <h6 class="text-dark mb-0 me-3">
+                                        ${statusIcon} ${booking.user ? booking.user.name : 'Customer'}
+                                    </h6>
+                                    <span class="badge bg-light text-dark">${booking.status}</span>
+                                </div>
+                                <p class="text-muted mb-1 small">
+                                    <i class="fas fa-wrench me-1"></i>
+                                    Service: ${booking.serviceType || 'General Service'}
+                                </p>
+                                <p class="text-muted mb-1 small">
+                                    <i class="fas fa-clock me-1"></i>
+                                    ${new Date(booking.startTime).toLocaleString()}
+                                </p>
+                                <p class="text-muted mb-2 small">
+                                    <i class="fas fa-phone me-1"></i>
+                                    ${booking.user ? booking.user.phone : 'N/A'}
+                                </p>
+                                <div class="text-dark mb-2">
+                                    <strong>₹${booking.totalAmount}</strong>
+                                    ${booking.estimatedHours ? ` (Est. ${booking.estimatedHours}h)` : ''}
+                                </div>
+                                ${booking.description ? `
+                                    <div class="mt-2 p-2 rounded" style="background: rgba(255,255,255,0.1);">
+                                        <small class="text-dark">
+                                            <i class="fas fa-comment me-1"></i>
+                                            Customer Note: ${booking.description}
+                                        </small>
+                                    </div>
+                                ` : ''}
+                                ${actionButtons}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            document.getElementById('bookingsList').innerHTML = bookingsHtml;
+        }
+        
+        function getStatusIcon(status) {
+            switch(status.toLowerCase()) {
+                case 'pending': return '<i class="fas fa-clock text-warning"></i>';
+                case 'partner_review': return '<i class="fas fa-eye text-info"></i>';
+                case 'confirmed': return '<i class="fas fa-check text-success"></i>';
+                case 'in_progress': return '<i class="fas fa-play text-primary"></i>';
+                case 'completed': return '<i class="fas fa-check-circle text-info"></i>';
+                case 'rated': return '<i class="fas fa-star text-warning"></i>';
+                case 'cancelled': return '<i class="fas fa-times text-danger"></i>';
+                default: return '<i class="fas fa-question text-secondary"></i>';
+            }
+        }
+        
+        async function acceptBooking(bookingId) {
+            try {
+                const response = await fetch(`/api/bookings/${bookingId}/accept`, {
+                    method: 'POST'
+                });
+                
+                if (response.ok) {
+                    showAlert('Booking accepted successfully! You can now start work.', 'success');
+                    loadBookings();
+                } else {
+                    showAlert('Failed to accept booking. Please try again.', 'danger');
+                }
+            } catch (error) {
+                console.error('Error accepting booking:', error);
+                showAlert('Error accepting booking. Please try again.', 'danger');
+            }
+        }
+        
+        async function rejectBooking(bookingId) {
+            if (!confirm('Are you sure you want to decline this booking?')) {
+                return;
+            }
+            
+            // For now, we'll just mark it as cancelled
+            try {
+                // In a full implementation, you'd have a reject endpoint
+                showAlert('Booking declined. Customer will be notified.', 'warning');
+                loadBookings();
+            } catch (error) {
+                console.error('Error rejecting booking:', error);
+            }
+        }
+        
+        async function startWork(bookingId) {
+            try {
+                const response = await fetch(`/api/bookings/${bookingId}/start`, {
+                    method: 'POST'
+                });
+                
+                if (response.ok) {
+                    showAlert('Work started! Timer is now running.', 'success');
+                    loadBookings();
+                } else {
+                    showAlert('Failed to start work. Please try again.', 'danger');
+                }
+            } catch (error) {
+                console.error('Error starting work:', error);
+                showAlert('Error starting work. Please try again.', 'danger');
+            }
+        }
+        
+        async function completeWork(bookingId) {
+            try {
+                const otpInput = document.getElementById(`otpInput_${bookingId}`);
+                const otp = otpInput.value.trim();
+                
+                if (!otp) {
+                    showAlert('Please enter the OTP provided by the customer', 'warning');
+                    return;
+                }
+
+                const response = await fetch(`/api/bookings/${bookingId}/complete?otp=${encodeURIComponent(otp)}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    showAlert('Work completed successfully! Payment is now due from customer.', 'success');
+                    loadBookings(); // Reload to show updated status
+                } else {
+                    const error = await response.text();
+                    showAlert(error || 'Invalid OTP. Please check with the customer.', 'danger');
+                }
+            } catch (error) {
+                console.error('Error completing work:', error);
+                showAlert('Error completing work. Please try again.', 'danger');
+            }
+        }
+        
+        function showAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} bg-transparent border-${type} text-dark position-fixed`;
+            alertDiv.style.cssText = 'top: 20px; right: 20px; z-index: 9999; max-width: 400px;';
+            alertDiv.innerHTML = `<i class="fas fa-info-circle me-2"></i>${message}`;
+            document.body.appendChild(alertDiv);
+            
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    document.body.removeChild(alertDiv);
+                }
+            }, 4000);
+        }
+        
+        async function confirmBooking(bookingId) {
+            try {
+                // In a real app, you might want to update booking status
+                // For now, we'll just refresh the bookings
+                loadBookings();
+                
+                // Show success message
+                const alertDiv = document.createElement('div');
+                alertDiv.className = 'alert alert-success bg-transparent border-success text-dark position-fixed';
+                alertDiv.style.cssText = 'top: 20px; right: 20px; z-index: 9999;';
+                alertDiv.innerHTML = '<i class="fas fa-check me-2"></i>Booking confirmed successfully!';
+                document.body.appendChild(alertDiv);
+                
+                setTimeout(() => {
+                    document.body.removeChild(alertDiv);
+                }, 3000);
+            } catch (error) {
+                console.error('Error confirming booking:', error);
+            }
+        }
+        
+        async function toggleAvailability() {
+            const partnerId = localStorage.getItem('partnerId');
+            const isAvailable = document.getElementById('availabilityToggle').checked;
+            
+            try {
+                // In a real implementation, you'd update the partner's availability
+                // For now, we'll just store it locally
+                if (partnerData) {
+                    partnerData.available = isAvailable;
+                }
+                
+                const statusText = isAvailable ? 'available' : 'unavailable';
+                const alertDiv = document.createElement('div');
+                alertDiv.className = `alert alert-info bg-transparent border-info text-dark position-fixed`;
+                alertDiv.style.cssText = 'top: 20px; right: 20px; z-index: 9999;';
+                alertDiv.innerHTML = `<i class="fas fa-info-circle me-2"></i>You are now ${statusText}`;
+                document.body.appendChild(alertDiv);
+                
+                setTimeout(() => {
+                    document.body.removeChild(alertDiv);
+                }, 3000);
+            } catch (error) {
+                console.error('Error updating availability:', error);
+            }
+        }
+        
+        async function toggleAutoAccept() {
+            const partnerId = localStorage.getItem('partnerId');
+            const autoAccept = document.getElementById('autoAcceptToggle').checked;
+            
+            try {
+                const response = await fetch(`/api/partners/${partnerId}/auto-accept`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ autoAccept: autoAccept })
+                });
+                
+                if (response.ok) {
+                    const statusText = autoAccept ? 'enabled' : 'disabled';
+                    showAlert(`Auto-accept ${statusText} successfully!`, 'success');
+                } else {
+                    throw new Error('Failed to update auto-accept setting');
+                }
+            } catch (error) {
+                console.error('Error updating auto-accept:', error);
+                showAlert('Failed to update auto-accept setting. Please try again.', 'danger');
+                // Revert the toggle
+                document.getElementById('autoAcceptToggle').checked = !autoAccept;
+            }
+        }
+        
+        function showAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} bg-transparent border-${type} text-dark position-fixed`;
+            alertDiv.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+            alertDiv.innerHTML = `<i class="fas fa-info-circle me-2"></i>${message}`;
+            document.body.appendChild(alertDiv);
+            
+            setTimeout(() => {
+                if (document.body.contains(alertDiv)) {
+                    document.body.removeChild(alertDiv);
+                }
+            }, 3000);
+        }
+        
+        function logout() {
+            localStorage.clear();
+            window.location.href = '/';
+        }
+    </script>
+</body>
+</html>

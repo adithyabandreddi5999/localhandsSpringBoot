@@ -1,0 +1,14 @@
+{
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Spring Boot-LocalhandsApplication<localhands>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "com.localhands.LocalhandsApplication",
+            "projectName": "localhands",
+            "args": "",
+            "envFile": "${workspaceFolder}/.env"
+        }
+    ]
+}

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Partner Login - LocalHands</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 500px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input[type="email"], input[type="password"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #28a745;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+        }
+        button:hover {
+            background-color: #218838;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .links {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .links a {
+            color: #007bff;
+            text-decoration: none;
+            margin: 0 10px;
+        }
+        .links a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Partner Login</h1>
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password:</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+            <button type="submit">Login</button>
+        </form>
+        
+        <div class="links">
+            <a href="/user-login.html">User Login</a> |
+            <a href="/test-registration.html">User Registration</a> |
+            <a href="/partner-registration.html">Partner Registration</a>
+        </div>
+        
+        <div id="result" class="result" style="display: none;"></div>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                email: document.getElementById('email').value,
+                password: document.getElementById('password').value
+            };
+            
+            const resultDiv = document.getElementById('result');
+            
+            try {
+                const response = await fetch('/api/partners/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                if (response.ok) {
+                    const partner = await response.json();
+                    
+                    // Debug logging
+                    console.log('===== PARTNER LOGIN RESPONSE DEBUG =====');
+                    console.log('Partner login response:', partner);
+                    console.log('Partner ID:', partner.id);
+                    console.log('Partner Name:', partner.name);
+                    console.log('Partner Email:', partner.email);
+                    console.log('Partner Phone:', partner.phone);
+                    console.log('Partner Hourly Rate:', partner.hourlyRate);
+                    console.log('Partner Available:', partner.available);
+                    console.log('Partner Services:', partner.services);
+                    
+                    // Store partner information in localStorage for the dashboard
+                    // Handle null values properly
+                    localStorage.setItem('partnerId', partner.id || '');
+                    localStorage.setItem('partnerName', partner.name || 'Partner');
+                    localStorage.setItem('partnerEmail', partner.email || '');
+                    localStorage.setItem('partnerPhone', partner.phone || '');
+                    localStorage.setItem('partnerRate', partner.hourlyRate || '0');
+                    localStorage.setItem('partnerAvailable', partner.available || 'false');
+                    localStorage.setItem('loginTime', new Date().getTime()); // Add login timestamp
+                    localStorage.setItem('userType', 'partner'); // Add user type
+                    
+                    // Create backup in sessionStorage to prevent data loss
+                    const partnerSession = {
+                        partnerId: partner.id,
+                        partnerName: partner.name,
+                        partnerEmail: partner.email,
+                        partnerPhone: partner.phone,
+                        partnerRate: partner.hourlyRate,
+                        partnerAvailable: partner.available,
+                        loginTime: new Date().getTime(),
+                        userType: 'partner',
+                        partnerServices: partner.services
+                    };
+                    sessionStorage.setItem('partnerSession', JSON.stringify(partnerSession));
+                    
+                    // Store in properly encoded cookie as additional backup
+                    try {
+                        const encodedSession = btoa(JSON.stringify(partnerSession)); // Base64 encode
+                        document.cookie = `partnerSession=${encodedSession}; max-age=86400; path=/; SameSite=Strict`;
+                        console.log('Partner session backup created successfully');
+                        console.log('Cookie length:', encodedSession.length);
+                    } catch (error) {
+                        console.warn('Failed to create cookie backup:', error);
+                    }
+                    
+                    console.log('Partner session stored in multiple locations:', partnerSession);
+                    
+                    // Store services as JSON string
+                    if (partner.services && partner.services.length > 0) {
+                        localStorage.setItem('partnerServices', JSON.stringify(partner.services));
+                    } else {
+                        localStorage.setItem('partnerServices', '[]');
+                    }
+                    
+                    // Debug localStorage immediately after setting
+                    console.log('===== STORED IN LOCALSTORAGE =====');
+                    console.log('partnerId:', localStorage.getItem('partnerId'));
+                    console.log('partnerName:', localStorage.getItem('partnerName'));
+                    console.log('partnerEmail:', localStorage.getItem('partnerEmail'));
+                    console.log('partnerPhone:', localStorage.getItem('partnerPhone'));
+                    console.log('partnerRate:', localStorage.getItem('partnerRate'));
+                    console.log('partnerAvailable:', localStorage.getItem('partnerAvailable'));
+                    console.log('partnerServices:', localStorage.getItem('partnerServices'));
+                    console.log('===== END LOCALSTORAGE DEBUG =====');
+                    
+                    resultDiv.className = 'result success';
+                    resultDiv.innerHTML = `
+                        <h3>Login Successful!</h3>
+                        <p><strong>Welcome:</strong> ${partner.name}</p>
+                        <p><strong>Email:</strong> ${partner.email}</p>
+                        <p><strong>Phone:</strong> ${partner.phone}</p>
+                        <p><strong>Status:</strong> ${partner.available ? 'Available' : 'Not Available'}</p>
+                        <p><strong>Hourly Rate:</strong> ₹${partner.hourlyRate}</p>
+                        <p>Redirecting to partner dashboard...</p>
+                    `;
+                    
+                    // Redirect to partner dashboard after 3 seconds to allow localStorage to be set
+                    setTimeout(() => {
+                        console.log('About to redirect to partner dashboard...');
+                        console.log('Final localStorage check before redirect:');
+                        console.log('partnerId:', localStorage.getItem('partnerId'));
+                        console.log('partnerName:', localStorage.getItem('partnerName'));
+                        window.location.href = 'partner-dashboard.html';
+                    }, 3000);
+                } else {
+                    const errorText = await response.text();
+                    resultDiv.className = 'result error';
+                    resultDiv.innerHTML = `
+                        <h3>Login Failed</h3>
+                        <p>${errorText}</p>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = `
+                    <h3>Network Error</h3>
+                    <p>Failed to connect to server: ${error.message}</p>
+                `;
+            }
+            
+            resultDiv.style.display = 'block';
+        });
+    </script>
+</body>
+</html>
